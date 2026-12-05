@@ -1,8 +1,8 @@
-import { spawn } from "node:child_process";
 import streamDeck, { action, type KeyAction, type KeyDownEvent } from "@elgato/streamdeck";
 import { client, FluxerAction } from "../app.js";
 import { ChannelType } from "../fluxer/client.js";
 import { desktopVoice } from "../fluxer/desktop-voice.js";
+import { openProtocolUrl } from "../fluxer/protocol.js";
 import { voiceIcon } from "../render.js";
 
 type Settings = {
@@ -48,22 +48,3 @@ export class VoiceChannelRpcAction extends FluxerAction<Settings> {
 }
 
 const log = streamDeck.logger.createScope("voicerpc");
-
-/**
- * Hands a custom-scheme URL to Windows' registered protocol handler. Stream Deck's openUrl only opens
- * web URLs, so fluxer:// links sent through it never reach the Fluxer app.
- */
-function openProtocolUrl(url: string): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const child = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url], {
-			detached: true,
-			stdio: "ignore",
-			windowsHide: true,
-		});
-		child.once("error", reject);
-		child.once("spawn", () => {
-			child.unref();
-			resolve();
-		});
-	});
-}

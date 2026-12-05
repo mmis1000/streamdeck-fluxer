@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<title>Fluxer Local</title>
+	<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+</head>
+<body>
+	<sdpi-item label="On press"><sdpi-select setting="press" default="toggle">
+		<option value="toggle">Toggle</option>
+		<option value="on">Turn on only</option>
+		<option value="off">Turn off only</option>
+	</sdpi-select></sdpi-item>
+	<sdpi-item><details><summary>How does this work?</summary>
+		<p>The key opens a <code>fluxer://voice/mute</code> or <code>fluxer://voice/deafen</code> link that the Fluxer desktop app handles, so it never presses a keyboard shortcut and a browser tab never reacts. The key shows the desktop app's own state. It needs a Fluxer desktop build with voice deep links; with no such build running, the key shows a neutral icon.</p>
+	</details></sdpi-item>
+</body>
+</html>

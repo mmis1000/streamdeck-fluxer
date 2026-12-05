@@ -9,6 +9,8 @@ import streamDeck from "@elgato/streamdeck";
  * local voice state file write `voice-state.json` to their data folder; the gateway can't tell clients apart.
  */
 export interface DesktopVoiceState {
+	/** A desktop build that writes the file is running. */
+	running: boolean;
 	connected: boolean;
 	guildId: string | null;
 	channelId: string | null;
@@ -21,7 +23,7 @@ const POLL_MS = 1000;
 const RESCAN_MS = 30_000;
 const log = streamDeck.logger.createScope("desktop-voice");
 
-const DISCONNECTED: DesktopVoiceState = { connected: false, guildId: null, channelId: null, selfMute: false, selfDeaf: false };
+const DISCONNECTED: DesktopVoiceState = { running: false, connected: false, guildId: null, channelId: null, selfMute: false, selfDeaf: false };
 
 class DesktopVoiceWatcher extends EventEmitter<{ change: [DesktopVoiceState] }> {
 	state: DesktopVoiceState = DISCONNECTED;
@@ -57,11 +59,14 @@ class DesktopVoiceWatcher extends EventEmitter<{ change: [DesktopVoiceState] }> 
 		if (this.file && existsSync(this.file)) {
 			try {
 				const raw = JSON.parse(readFileSync(this.file, "utf8")) as Partial<DesktopVoiceState> & { pid?: number };
-				if (raw.connected && typeof raw.channelId === "string" && isAlive(raw.pid)) {
+				if (isAlive(raw.pid)) {
+					const connected = !!raw.connected && typeof raw.channelId === "string";
 					next = {
-						connected: true,
-						guildId: raw.guildId ?? null,
-						channelId: raw.channelId,
+						running: true,
+						connected,
+						guildId: connected ? (raw.guildId ?? null) : null,
+						channelId: connected ? (raw.channelId ?? null) : null,
+						// Mute and deafen apply even outside a call, so they are read whether or not it is connected.
 						selfMute: !!raw.selfMute,
 						selfDeaf: !!raw.selfDeaf,
 					};

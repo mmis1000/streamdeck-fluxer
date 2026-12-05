@@ -4,7 +4,7 @@
   "Name": "Fluxer Local",
   "Version": "0.1.0.0",
   "Author": "Ferdinand99",
-  "Description": "Local add-on for Fluxer: join or leave a voice channel in the Fluxer desktop app through a fluxer://voice deep link. Needs a Fluxer desktop build with voice deep links. Unofficial plugin.",
+  "Description": "Local add-on for Fluxer: join or leave a voice channel, mute and deafen in the Fluxer desktop app through fluxer://voice deep links, with no keyboard shortcuts. Needs a Fluxer desktop build with voice deep links. Unofficial plugin.",
   "Category": "Fluxer Local",
   "CategoryIcon": "imgs/category-icon",
   "Icon": "imgs/plugin-icon",
@@ -29,6 +29,40 @@
       "Icon": "imgs/action-voice",
       "Tooltip": "Shows who is in a voice channel. Press to join or leave it in the Fluxer desktop app.",
       "PropertyInspectorPath": "ui/voice-rpc.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "net.opland.fluxerlocal.mute",
+      "Name": "Mute (RPC)",
+      "Icon": "imgs/action-mute",
+      "Tooltip": "Toggle microphone mute in the Fluxer desktop app, without a keyboard shortcut.",
+      "PropertyInspectorPath": "ui/voice-setting-rpc.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "net.opland.fluxerlocal.deafen",
+      "Name": "Deafen (RPC)",
+      "Icon": "imgs/action-deafen",
+      "Tooltip": "Toggle deafen in the Fluxer desktop app, without a keyboard shortcut.",
+      "PropertyInspectorPath": "ui/voice-setting-rpc.html",
       "Controllers": [
         "Keypad"
       ],

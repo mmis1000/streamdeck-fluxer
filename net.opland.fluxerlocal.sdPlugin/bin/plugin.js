@@ -5759,8 +5759,8 @@ function explicitlyAborted(x, startIndex = 0) {
 }
 function prefixIssues(path5, issues) {
   return issues.map((iss) => {
-    var _a4;
-    (_a4 = iss).path ?? (_a4.path = []);
+    var _a6;
+    (_a6 = iss).path ?? (_a6.path = []);
     iss.path.unshift(path5);
     return iss;
   });
@@ -5781,17 +5781,17 @@ function sizeCaps(defChecks) {
   return caps;
 }
 function attachSchema(issues, start, inst) {
-  var _a4;
+  var _a6;
   for (let i = start; i < issues.length; i++) {
-    (_a4 = issues[i]).schema ?? (_a4.schema = inst);
+    (_a6 = issues[i]).schema ?? (_a6.schema = inst);
   }
 }
 function finalizeIssue(iss, ctx, config2) {
-  var _a4;
+  var _a6;
   const traits = iss.inst?._zod?.traits;
   if (traits?.has("$ZodType")) {
     if (traits.has("$ZodCheck"))
-      (_a4 = iss).schema ?? (_a4.schema = iss.inst);
+      (_a6 = iss).schema ?? (_a6.schema = iss.inst);
     else
       iss.schema = iss.inst;
   }
@@ -6272,7 +6272,7 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
   const processError = (error63, path5 = []) => {
-    var _a4;
+    var _a6;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
         issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
@@ -6304,7 +6304,7 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
             curr = curr.properties[el];
           } else {
             curr.items ?? (curr.items = []);
-            (_a4 = curr.items)[el] ?? (_a4[el] = { errors: [] });
+            (_a6 = curr.items)[el] ?? (_a6[el] = { errors: [] });
             curr = curr.items[el];
           }
           if (terminal) {
@@ -6681,10 +6681,10 @@ var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
 // node_modules/@elgato/streamdeck/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
-  var _a4;
+  var _a6;
   inst._zod ?? (inst._zod = {});
   inst._zod.def = def;
-  (_a4 = inst._zod).onattach ?? (_a4.onattach = []);
+  (_a6 = inst._zod).onattach ?? (_a6.onattach = []);
 });
 var _whenHasSize = (payload) => {
   const val = payload.value;
@@ -6857,9 +6857,9 @@ var $ZodCheckBigIntFormat = /* @__PURE__ */ $constructor("$ZodCheckBigIntFormat"
   };
 });
 var $ZodCheckMaxSize = /* @__PURE__ */ $constructor("$ZodCheckMaxSize", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasSize);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const size = input2.size;
@@ -6877,9 +6877,9 @@ var $ZodCheckMaxSize = /* @__PURE__ */ $constructor("$ZodCheckMaxSize", (inst, d
   };
 });
 var $ZodCheckMinSize = /* @__PURE__ */ $constructor("$ZodCheckMinSize", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasSize);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const size = input2.size;
@@ -6897,9 +6897,9 @@ var $ZodCheckMinSize = /* @__PURE__ */ $constructor("$ZodCheckMinSize", (inst, d
   };
 });
 var $ZodCheckSizeEquals = /* @__PURE__ */ $constructor("$ZodCheckSizeEquals", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasSize);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasSize);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const size = input2.size;
@@ -6918,9 +6918,9 @@ var $ZodCheckSizeEquals = /* @__PURE__ */ $constructor("$ZodCheckSizeEquals", (i
   };
 });
 var $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasLength);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const units = input2.length;
@@ -6940,9 +6940,9 @@ var $ZodCheckMaxLength = /* @__PURE__ */ $constructor("$ZodCheckMaxLength", (ins
   };
 });
 var $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasLength);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const units = input2.length;
@@ -6962,9 +6962,9 @@ var $ZodCheckMinLength = /* @__PURE__ */ $constructor("$ZodCheckMinLength", (ins
   };
 });
 var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals", (inst, def) => {
-  var _a4;
+  var _a6;
   $ZodCheck.init(inst, def);
-  (_a4 = inst._zod.def).when ?? (_a4.when = _whenHasLength);
+  (_a6 = inst._zod.def).when ?? (_a6.when = _whenHasLength);
   inst._zod.check = (payload) => {
     const input2 = payload.value;
     const units = input2.length;
@@ -6985,10 +6985,10 @@ var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals"
   };
 });
 var $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat", (inst, def) => {
-  var _a4, _b;
+  var _a6, _b;
   $ZodCheck.init(inst, def);
   if (def.pattern)
-    (_a4 = inst._zod).check ?? (_a4.check = (payload) => {
+    (_a6 = inst._zod).check ?? (_a6.check = (payload) => {
       def.pattern.lastIndex = 0;
       if (def.pattern.test(payload.value))
         return;
@@ -7205,7 +7205,7 @@ var version = {
 
 // node_modules/@elgato/streamdeck/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
-  var _a4;
+  var _a6;
   inst ?? (inst = {});
   inst._zod.def = def;
   inst._zod.bag = inst._zod.bag || {};
@@ -7218,7 +7218,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     }
   }
   if (checks.length === 0) {
-    (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
     inst._zod.deferred?.push(() => {
       inst._zod.run = inst._zod.parse;
     });
@@ -9826,8 +9826,8 @@ var memo = {
     return empty;
   },
   guard(inst) {
-    var _a4;
-    (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
+    var _a6;
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
     inst._zod.deferred.push(() => {
       const base = inst._zod.parse;
       const wrapped = (payload, ctx) => {
@@ -9841,12 +9841,12 @@ var memo = {
     });
   },
   attach(inst) {
-    var _a4;
+    var _a6;
     let isRecursiveInst;
     let rechecked = false;
     let lastCtx;
     let lastBucket;
-    (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
+    (_a6 = inst._zod).deferred ?? (_a6.deferred = []);
     inst._zod.deferred.push(() => {
       const base = inst._zod.parse;
       const wrapped = (payload, ctx) => {
@@ -20254,7 +20254,7 @@ function handleUnrepresentable(schema, ctx, json2, params, message) {
   return true;
 }
 function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
-  var _a4;
+  var _a6;
   const def = schema._zod.def;
   const seen = ctx.seen.get(schema);
   if (seen) {
@@ -20304,7 +20304,7 @@ function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
     delete result.schema.default;
   }
   if (ctx.io === "input" && "_prefault" in result.schema)
-    (_a4 = result.schema).default ?? (_a4.default = result.schema._prefault);
+    (_a6 = result.schema).default ?? (_a6.default = result.schema._prefault);
   delete result.schema._prefault;
   const _result = ctx.seen.get(schema);
   return _result.schema;
@@ -23205,14 +23205,14 @@ ${msg}`;
     }
     const logFiles = this.getLogFiles();
     for (let i = logFiles.length - 1; i >= 0; i--) {
-      const log5 = logFiles[i];
-      if (!log5) {
+      const log6 = logFiles[i];
+      if (!log6) {
         continue;
       }
       if (i >= this.#options.maxFileCount - 1) {
-        fs.rmSync(log5.path);
+        fs.rmSync(log6.path);
       } else {
-        fs.renameSync(log5.path, this.getLogFilePath(i + 1));
+        fs.renameSync(log6.path, this.getLogFilePath(i + 1));
       }
     }
   }
@@ -25531,9 +25531,6 @@ async function handleLogin(p) {
   });
 }
 
-// src/actions/voice-channel-rpc.ts
-import { spawn } from "node:child_process";
-
 // src/fluxer/desktop-voice.ts
 import { execFile } from "node:child_process";
 import { EventEmitter as EventEmitter3 } from "node:events";
@@ -25543,7 +25540,7 @@ var FILE_NAME = "voice-state.json";
 var POLL_MS = 1e3;
 var RESCAN_MS = 3e4;
 var log3 = dist_default.logger.createScope("desktop-voice");
-var DISCONNECTED = { connected: false, guildId: null, channelId: null, selfMute: false, selfDeaf: false };
+var DISCONNECTED = { running: false, connected: false, guildId: null, channelId: null, selfMute: false, selfDeaf: false };
 var DesktopVoiceWatcher = class extends EventEmitter3 {
   state = DISCONNECTED;
   file = null;
@@ -25573,11 +25570,14 @@ var DesktopVoiceWatcher = class extends EventEmitter3 {
     if (this.file && existsSync2(this.file)) {
       try {
         const raw = JSON.parse(readFileSync2(this.file, "utf8"));
-        if (raw.connected && typeof raw.channelId === "string" && isAlive(raw.pid)) {
+        if (isAlive(raw.pid)) {
+          const connected = !!raw.connected && typeof raw.channelId === "string";
           next = {
-            connected: true,
-            guildId: raw.guildId ?? null,
-            channelId: raw.channelId,
+            running: true,
+            connected,
+            guildId: connected ? raw.guildId ?? null : null,
+            channelId: connected ? raw.channelId ?? null : null,
+            // Mute and deafen apply even outside a call, so they are read whether or not it is connected.
             selfMute: !!raw.selfMute,
             selfDeaf: !!raw.selfDeaf
           };
@@ -25622,6 +25622,23 @@ async function locateStateFile() {
 }
 var desktopVoice = new DesktopVoiceWatcher();
 
+// src/fluxer/protocol.ts
+import { spawn } from "node:child_process";
+function openProtocolUrl(url2) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url2], {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true
+    });
+    child.once("error", reject);
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
+}
+
 // src/render.ts
 var COLORS = {
   bg: "#1e1f22",
@@ -25640,6 +25657,26 @@ function svg(body, bg = COLORS.bg) {
 }
 function text(s, y, size, fill = COLORS.fg, weight = 600) {
   return `<text x="72" y="${y}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc2(s)}</text>`;
+}
+var slash = (c) => `<line x1="36" y1="34" x2="108" y2="106" stroke="${COLORS.bg}" stroke-width="16" stroke-linecap="round"/><line x1="36" y1="34" x2="108" y2="106" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
+function micIcon(on, known = true) {
+  const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
+  return svg(
+    `<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
+			<rect x="56" y="22" width="32" height="56" rx="16" fill="${c}"/>
+			<path d="M40 64a32 32 0 0 0 64 0M72 96v16M54 112h36"/></g>${on || !known ? "" : slash(COLORS.red)}
+			${text(known ? on ? "Mic on" : "Muted" : "Mute", 138, 16, c, 500)}`
+  );
+}
+function headphonesIcon(on, known = true) {
+  const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
+  return svg(
+    `<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
+			<path d="M32 84V70a40 40 0 0 1 80 0v14"/>
+			<rect x="26" y="78" width="20" height="36" rx="8" fill="${c}"/>
+			<rect x="98" y="78" width="20" height="36" rx="8" fill="${c}"/></g>${on || !known ? "" : slash(COLORS.red)}
+			${text(known ? on ? "Sound on" : "Deafened" : "Deafen", 138, 16, c, 500)}`
+  );
 }
 var speakerGlyph = (c) => `<g transform="translate(13 -8) scale(0.84)"><path d="M40 54h22l26-22v80L62 90H40z" fill="${c}"/>
 	<path d="M100 48a30 30 0 0 1 0 44M112 34a50 50 0 0 1 0 72" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/></g>`;
@@ -25692,23 +25729,55 @@ _init = __decoratorStart(_a3);
 VoiceChannelRpcAction = __decorateElement(_init, 0, "VoiceChannelRpcAction", _VoiceChannelRpcAction_decorators, VoiceChannelRpcAction);
 __runInitializers(_init, 1, VoiceChannelRpcAction);
 var log4 = dist_default.logger.createScope("voicerpc");
-function openProtocolUrl(url2) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url2], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true
-    });
-    child.once("error", reject);
-    child.once("spawn", () => {
-      child.unref();
-      resolve();
-    });
-  });
-}
+
+// src/actions/voice-settings-rpc.ts
+var log5 = dist_default.logger.createScope("voice-settings-rpc");
+var VoiceSettingRpc = class extends FluxerAction {
+  constructor() {
+    super();
+    desktopVoice.on("change", () => this.refresh());
+  }
+  async draw(a) {
+    const known = desktopVoice.state.running;
+    await a.setImage(this.icon(known ? !this.active() : true, known));
+  }
+  async onKeyDown(ev) {
+    const press = ev.payload.settings.press ?? "toggle";
+    const url2 = `fluxer://voice/${this.setting}?action=${press}`;
+    log5.info(`press: opening ${url2}`);
+    try {
+      await openProtocolUrl(url2);
+    } catch (error62) {
+      log5.error(`press: could not open ${url2}`, error62);
+      await ev.action.showAlert();
+    }
+  }
+};
+var _MuteRpcAction_decorators, _init2, _a4;
+_MuteRpcAction_decorators = [action({ UUID: "net.opland.fluxerlocal.mute" })];
+var MuteRpcAction = class extends (_a4 = VoiceSettingRpc) {
+  setting = "mute";
+  icon = micIcon;
+  active = () => desktopVoice.state.selfMute;
+};
+_init2 = __decoratorStart(_a4);
+MuteRpcAction = __decorateElement(_init2, 0, "MuteRpcAction", _MuteRpcAction_decorators, MuteRpcAction);
+__runInitializers(_init2, 1, MuteRpcAction);
+var _DeafenRpcAction_decorators, _init3, _a5;
+_DeafenRpcAction_decorators = [action({ UUID: "net.opland.fluxerlocal.deafen" })];
+var DeafenRpcAction = class extends (_a5 = VoiceSettingRpc) {
+  setting = "deafen";
+  icon = headphonesIcon;
+  active = () => desktopVoice.state.selfDeaf;
+};
+_init3 = __decoratorStart(_a5);
+DeafenRpcAction = __decorateElement(_init3, 0, "DeafenRpcAction", _DeafenRpcAction_decorators, DeafenRpcAction);
+__runInitializers(_init3, 1, DeafenRpcAction);
 
 // src/plugin-local.ts
 dist_default.actions.registerAction(new VoiceChannelRpcAction());
+dist_default.actions.registerAction(new MuteRpcAction());
+dist_default.actions.registerAction(new DeafenRpcAction());
 await dist_default.connect();
 await initClient();
 desktopVoice.start();
