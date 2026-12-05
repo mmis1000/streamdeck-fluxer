@@ -20,7 +20,7 @@ export class VoiceChannelRpcAction extends FluxerAction<Settings> {
 
 	constructor() {
 		super();
-		// Redraw when the desktop app joins or leaves a channel (the key then shows a headset).
+		// Redraw when the desktop app joins or leaves a channel (its speaker turns green).
 		desktopVoice.on("change", () => this.refresh());
 	}
 

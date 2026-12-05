@@ -15,7 +15,8 @@ export class VoiceChannelAction extends FluxerAction<Settings> {
 	protected override async draw(a: KeyAction<Settings>, s: Settings): Promise<void> {
 		const id = s.channelId;
 		const name = (id && client.channelName(id)?.split("›").pop()?.trim()) || "Voice";
-		await a.setImage(voiceIcon(name, id ? client.membersInChannel(id) : [], client.connected));
+		const joined = !!id && client.ownVoice?.channel_id === id;
+		await a.setImage(voiceIcon(name, id ? client.membersInChannel(id) : [], client.connected, joined));
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {

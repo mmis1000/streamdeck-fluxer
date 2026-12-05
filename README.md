@@ -39,7 +39,7 @@ token or instance URL: the app relays the servers, channels and voice states it 
 
 - **Voice Channel (RPC)** shows who is in a voice channel like **Voice Channel**; pressing it joins or leaves the channel
   in the desktop app (toggle, join only or leave only). When the desktop app is in the key's channel, the speaker icon
-  turns into a purple headset; the Fluxer API can't tell a desktop connection from a browser one, but the app can.
+  turns green (grey otherwise); the Fluxer API can't tell a desktop connection from a browser one, but the app can.
 - **Mute (RPC)** and **Deafen (RPC)** toggle (or only turn on / off) mute and deafen in the desktop app and show its own
   state. No keyboard shortcut is pressed, so a browser tab never reacts.
 

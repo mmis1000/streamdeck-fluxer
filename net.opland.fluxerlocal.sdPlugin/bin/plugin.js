@@ -25683,16 +25683,10 @@ function headphonesIcon(on, known = true) {
 }
 var speakerGlyph = (c) => `<g transform="translate(13 -8) scale(0.84)"><path d="M40 54h22l26-22v80L62 90H40z" fill="${c}"/>
 	<path d="M100 48a30 30 0 0 1 0 44M112 34a50 50 0 0 1 0 72" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/></g>`;
-var headsetGlyph = (c) => `<path d="M38 60V52a34 34 0 0 1 68 0v8" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>
-	<rect x="30" y="52" width="18" height="28" rx="7" fill="${c}"/>
-	<rect x="96" y="52" width="18" height="28" rx="7" fill="${c}"/>
-	<path d="M105 78q0 10-16 10h-8" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
-	<rect x="68" y="83" width="14" height="10" rx="5" fill="${c}"/>`;
-function voiceIcon(name, members2, live, joinedHere = false) {
-  const c = members2.length ? COLORS.green : live ? COLORS.dim : COLORS.offline;
+function voiceIcon(name, members2, live, joined = false) {
   const shown = members2.slice(0, 2).join(", ");
   return svg(
-    `${joinedHere ? headsetGlyph(COLORS.brand) : speakerGlyph(c)}
+    `${speakerGlyph(joined ? COLORS.green : live ? COLORS.dim : COLORS.offline)}
 		${text(members2.length ? String(members2.length) : "\u2013", 114, 28, COLORS.fg, 700)}
 		${text(shown.length > 16 ? shown.slice(0, 15) + "\u2026" : shown || name.slice(0, 16), 136, 14, COLORS.dim, 500)}`
   );
