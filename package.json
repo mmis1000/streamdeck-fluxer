@@ -12,7 +12,10 @@
     "validate": "streamdeck validate net.opland.fluxer.sdPlugin",
     "link": "streamdeck link net.opland.fluxer.sdPlugin",
     "pack": "streamdeck pack net.opland.fluxer.sdPlugin --output dist",
-    "previews": "node scripts/make-previews.mjs"
+    "previews": "node scripts/make-previews.mjs",
+    "validate:local": "streamdeck validate net.opland.fluxerlocal.sdPlugin",
+    "link:local": "streamdeck link net.opland.fluxerlocal.sdPlugin",
+    "pack:local": "streamdeck pack net.opland.fluxerlocal.sdPlugin --output dist"
   },
   "dependencies": {
     "@elgato/streamdeck": "^3.0.1",

@@ -3,3 +3,6 @@ dist/
 logs/
 *.map
 *.streamDeckPlugin
+# copied from net.opland.fluxer.sdPlugin by scripts/build.mjs
+net.opland.fluxerlocal.sdPlugin/imgs/
+net.opland.fluxerlocal.sdPlugin/ui/login.js

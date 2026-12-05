@@ -31,6 +31,25 @@ self-hosted Fluxer; empty = fluxer.app). The token is stored in Stream Deck's gl
 | Voice Channel | Shows who is in a voice channel; press to open it in the web app. |
 | Mentions | Unread mentions + DMs; press to open the web app. |
 
+## Fluxer Local (separate plugin)
+
+`net.opland.fluxerlocal.sdPlugin` is a second, separate plugin with one action, **Voice Channel (RPC)**: it shows who is
+in a voice channel like **Voice Channel**, and pressing it joins or leaves the channel in the Fluxer desktop app through a
+`fluxer://voice/<guild>/<channel>?action=toggle|join|leave` deep link. It only acts on the desktop app, never on a
+browser tab. It needs a Fluxer desktop build with voice deep links.
+
+When the desktop app is in the key's channel, the speaker icon turns into a purple headset. The plugin reads this from
+`voice-state.json`, which such a desktop build writes to its data folder (found through the `fluxer://` registration);
+the Fluxer API can't tell a desktop connection from a browser one.
+
+It has its own UUID and install folder, so installing or updating the main Fluxer plugin never replaces it. It also has
+its own **Token** / **Instance** settings: enter them once in the key's settings.
+
+```
+npm run build
+npm run link:local     # or: npm run pack:local
+```
+
 ## Limits
 
 Fluxer has no local RPC like Discord, and voice state is per gateway session, so the plugin cannot mute the running
