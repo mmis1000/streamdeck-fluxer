@@ -17,10 +17,9 @@ const targets = [
   { ...shared, entryPoints: ["src/plugin-local.ts"], outfile: "net.opland.fluxerlocal.sdPlugin/bin/plugin.js" },
 ];
 
-// Fluxer Local reuses the main plugin's images and login script; they are copied, not committed twice.
+// Fluxer Local reuses the main plugin's images; they are copied, not committed twice.
 function copySharedAssets() {
   cpSync("net.opland.fluxer.sdPlugin/imgs", "net.opland.fluxerlocal.sdPlugin/imgs", { recursive: true });
-  cpSync("net.opland.fluxer.sdPlugin/ui/login.js", "net.opland.fluxerlocal.sdPlugin/ui/login.js");
 }
 
 copySharedAssets();

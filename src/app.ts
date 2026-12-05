@@ -76,7 +76,7 @@ export abstract class FluxerAction<S extends JsonObject = JsonObject> extends Si
 			event,
 			items: client.connected
 				? client.channelsOfType(types)
-				: [{ label: "Not connected – enter your token first", value: "", disabled: true }],
+				: [{ label: client.isLocal ? "Not connected – is the Fluxer desktop app running?" : "Not connected – enter your token first", value: "", disabled: true }],
 		});
 	}
 

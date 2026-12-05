@@ -2342,7 +2342,7 @@ var require_websocket = __commonJS({
     var EventEmitter4 = __require("events");
     var https = __require("https");
     var http = __require("http");
-    var net = __require("net");
+    var net2 = __require("net");
     var querystring = __require("querystring");
     var tls = __require("tls");
     var { randomBytes, createHash } = __require("crypto");
@@ -3117,12 +3117,12 @@ var require_websocket = __commonJS({
     }
     function netConnect(options) {
       options.path = options.socketPath;
-      return net.connect(options);
+      return net2.connect(options);
     }
     function tlsConnect(options) {
       options.path = void 0;
       if (!options.servername && options.servername !== "") {
-        options.servername = net.isIP(options.host) ? "" : options.host;
+        options.servername = net2.isIP(options.host) ? "" : options.host;
       }
       return tls.connect(options);
     }
@@ -23205,14 +23205,14 @@ ${msg}`;
     }
     const logFiles = this.getLogFiles();
     for (let i = logFiles.length - 1; i >= 0; i--) {
-      const log6 = logFiles[i];
-      if (!log6) {
+      const log5 = logFiles[i];
+      if (!log5) {
         continue;
       }
       if (i >= this.#options.maxFileCount - 1) {
-        fs.rmSync(log6.path);
+        fs.rmSync(log5.path);
       } else {
-        fs.renameSync(log6.path, this.getLogFilePath(i + 1));
+        fs.renameSync(log5.path, this.getLogFilePath(i + 1));
       }
     }
   }
@@ -25030,9 +25030,12 @@ var dist_default = streamDeck;
 
 // src/fluxer/client.ts
 import { EventEmitter as EventEmitter2 } from "node:events";
+import net from "node:net";
 var log = dist_default.logger.createScope("fluxer");
 var ChannelType = { GuildText: 0, DM: 1, GuildVoice: 2, GroupDM: 3 };
 var DEFAULT_INSTANCE = "https://fluxer.app";
+var LOCAL_RPC_PIPE = String.raw`\\.\pipe\fluxer-local-rpc`;
+var EOL2 = "\n";
 var FluxerClient = class extends EventEmitter2 {
   me = null;
   status = "online";
@@ -25058,8 +25061,11 @@ var FluxerClient = class extends EventEmitter2 {
   retry = 0;
   reconnectTimer = null;
   stopped = true;
+  pipe = null;
+  pipeReady = false;
+  pipeName = "";
   get connected() {
-    return this.me !== null && this.ws?.readyState === wrapper_default.OPEN;
+    return this.me !== null && (this.pipeReady || this.ws?.readyState === wrapper_default.OPEN);
   }
   get totalMentions() {
     let n = 0;
@@ -25091,6 +25097,95 @@ var FluxerClient = class extends EventEmitter2 {
     this.mentions.clear();
     this.emit("connection", "disconnected");
     this.emit("state");
+  }
+  // ---- Local RPC pipe (Fluxer desktop) ------------------------------------------------------
+  //
+  // Instead of its own gateway session, the client can take the same dispatches from a running Fluxer desktop
+  // app over its local RPC pipe: no token or instance needed, and voice commands act on that desktop app.
+  /** Connects to the Fluxer desktop app's local RPC pipe, retrying while the app is not running. */
+  connectLocal(clientName) {
+    this.pipeName = clientName;
+    this.stopped = false;
+    this.openPipe();
+  }
+  /** True when state comes from the desktop app's pipe instead of a gateway session of our own. */
+  get isLocal() {
+    return this.pipeName !== "";
+  }
+  /** Sends a command to the desktop app; false if the pipe is not open. */
+  sendLocal(message) {
+    if (!this.pipeReady || !this.pipe?.writable) return false;
+    this.pipe.write(JSON.stringify(message) + EOL2);
+    return true;
+  }
+  openPipe() {
+    if (this.stopped || this.pipe) return;
+    const socket = net.connect(LOCAL_RPC_PIPE);
+    this.pipe = socket;
+    let buffer = "";
+    socket.setEncoding("utf8");
+    socket.on("connect", () => {
+      log.info("local RPC pipe open; saying hello");
+      socket.write(JSON.stringify({ op: "hello", client: this.pipeName }) + EOL2);
+    });
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      let newline = buffer.indexOf(EOL2);
+      while (newline !== -1) {
+        const line = buffer.slice(0, newline);
+        buffer = buffer.slice(newline + 1);
+        if (line.trim()) this.onPipeMessage(socket, line);
+        newline = buffer.indexOf(EOL2);
+      }
+    });
+    socket.on("error", (err) => {
+      if (err.code !== "ENOENT") log.warn(`local RPC pipe: ${err.message}`);
+    });
+    socket.on("close", () => {
+      if (this.pipe !== socket) return;
+      const wasReady = this.pipeReady;
+      this.pipe = null;
+      this.pipeReady = false;
+      if (wasReady) {
+        log.info("local RPC pipe closed");
+        this.me = null;
+        this.guilds.clear();
+        this.dms.clear();
+        this.voiceStates.clear();
+        this.problem = "offline";
+        this.emit("localVoice", null);
+        this.emit("connection", "disconnected");
+        this.emit("state");
+      }
+      if (!this.stopped) setTimeout(() => this.openPipe(), wasReady ? 1e3 : 3e3).unref();
+    });
+  }
+  onPipeMessage(socket, line) {
+    let m;
+    try {
+      m = JSON.parse(line);
+    } catch {
+      return;
+    }
+    switch (m.op) {
+      case "hello":
+        this.pipeReady = true;
+        break;
+      case "denied":
+        log.warn("the Fluxer desktop app denied access; restart the plugin to ask again");
+        this.stopped = true;
+        socket.destroy();
+        break;
+      case "dispatch":
+        if (m.t) this.onDispatch(m.t, m.d);
+        break;
+      case "local_voice":
+        this.emit("localVoice", m.d);
+        break;
+      case "error":
+        log.warn(`local RPC error: ${m.message}`);
+        break;
+    }
   }
   // ---- REST -------------------------------------------------------------------------------
   async api(method, path5, body) {
@@ -25295,7 +25390,7 @@ var FluxerClient = class extends EventEmitter2 {
       case "READY": {
         this.retry = 0;
         this.problem = null;
-        this.sessionId = d.session_id;
+        this.sessionId = d.session_id ?? null;
         this.resumeUrl = d.resume_gateway_url ?? "";
         this.me = { id: d.user.id, username: d.user.username };
         this.status = normaliseStatus(d.user_settings?.status) ?? "online";
@@ -25466,11 +25561,6 @@ async function loginMfa(instance, ticket, code) {
 
 // src/app.ts
 var client = new FluxerClient();
-async function initClient() {
-  const apply = (s) => client.configure(s.token ?? "", s.instance ?? "");
-  dist_default.settings.onDidReceiveGlobalSettings((ev) => apply(ev.settings));
-  apply(await dist_default.settings.getGlobalSettings());
-}
 var FluxerAction = class extends SingletonAction {
   keys = /* @__PURE__ */ new Map();
   hooked = false;
@@ -25508,7 +25598,7 @@ var FluxerAction = class extends SingletonAction {
     if (!event || !types) return;
     await dist_default.ui.sendToPropertyInspector({
       event,
-      items: client.connected ? client.channelsOfType(types) : [{ label: "Not connected \u2013 enter your token first", value: "", disabled: true }]
+      items: client.connected ? client.channelsOfType(types) : [{ label: client.isLocal ? "Not connected \u2013 is the Fluxer desktop app running?" : "Not connected \u2013 enter your token first", value: "", disabled: true }]
     });
   }
   settingsOf(id) {
@@ -25532,112 +25622,25 @@ async function handleLogin(p) {
 }
 
 // src/fluxer/desktop-voice.ts
-import { execFile } from "node:child_process";
 import { EventEmitter as EventEmitter3 } from "node:events";
-import { existsSync as existsSync2, readdirSync, readFileSync as readFileSync2, unwatchFile, watchFile } from "node:fs";
-import { dirname, join as join2 } from "node:path";
-var FILE_NAME = "voice-state.json";
-var POLL_MS = 1e3;
-var RESCAN_MS = 3e4;
-var log3 = dist_default.logger.createScope("desktop-voice");
 var DISCONNECTED = { running: false, connected: false, guildId: null, channelId: null, selfMute: false, selfDeaf: false };
-var DesktopVoiceWatcher = class extends EventEmitter3 {
+var DesktopVoice = class extends EventEmitter3 {
   state = DISCONNECTED;
-  file = null;
   started = false;
   start() {
     if (this.started) return;
     this.started = true;
-    void this.rescan();
-    setInterval(() => void this.rescan(), RESCAN_MS).unref();
-    setInterval(() => this.read(), RESCAN_MS / 3).unref();
+    client.on("localVoice", (s) => {
+      this.state = s ? { running: true, ...s } : DISCONNECTED;
+      this.emit("change", this.state);
+    });
   }
   /** True when the desktop app is connected to this channel. */
   isIn(channelId) {
     return this.state.connected && this.state.channelId === channelId;
   }
-  async rescan() {
-    const found = await locateStateFile();
-    if (found === this.file) return;
-    if (this.file) unwatchFile(this.file);
-    this.file = found;
-    log3.info(found ? `watching ${found}` : "no Fluxer desktop voice-state.json found");
-    if (found) watchFile(found, { interval: POLL_MS }, () => this.read());
-    this.read();
-  }
-  read() {
-    let next = DISCONNECTED;
-    if (this.file && existsSync2(this.file)) {
-      try {
-        const raw = JSON.parse(readFileSync2(this.file, "utf8"));
-        if (isAlive(raw.pid)) {
-          const connected = !!raw.connected && typeof raw.channelId === "string";
-          next = {
-            running: true,
-            connected,
-            guildId: connected ? raw.guildId ?? null : null,
-            channelId: connected ? raw.channelId ?? null : null,
-            // Mute and deafen apply even outside a call, so they are read whether or not it is connected.
-            selfMute: !!raw.selfMute,
-            selfDeaf: !!raw.selfDeaf
-          };
-        }
-      } catch {
-        return;
-      }
-    }
-    if (JSON.stringify(next) === JSON.stringify(this.state)) return;
-    this.state = next;
-    this.emit("change", next);
-  }
 };
-function isAlive(pid) {
-  if (typeof pid !== "number") return true;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error62) {
-    return error62.code === "EPERM";
-  }
-}
-function protocolExe() {
-  return new Promise((resolve) => {
-    execFile("reg", ["query", "HKCU\\Software\\Classes\\fluxer\\shell\\open\\command", "/ve"], { windowsHide: true }, (err, out) => {
-      if (err) return resolve(null);
-      const m = /REG_SZ\s+"([^"]+)"/.exec(out) ?? /REG_SZ\s+(\S+)/.exec(out);
-      resolve(m?.[1] ?? null);
-    });
-  });
-}
-async function locateStateFile() {
-  const candidates = [];
-  const exe = await protocolExe();
-  if (exe) {
-    const data = join2(dirname(exe), "data");
-    if (existsSync2(data)) for (const d of readdirSync(data)) candidates.push(join2(data, d, FILE_NAME));
-  }
-  const appData = process.env.APPDATA;
-  if (appData) for (const d of ["Fluxer", "fluxer", "fluxer-distro"]) candidates.push(join2(appData, d, FILE_NAME));
-  return candidates.find((p) => existsSync2(p)) ?? null;
-}
-var desktopVoice = new DesktopVoiceWatcher();
-
-// src/fluxer/protocol.ts
-import { spawn } from "node:child_process";
-function openProtocolUrl(url2) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", url2], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true
-    });
-    child.once("error", reject);
-    child.once("spawn", () => {
-      child.unref();
-      resolve();
-    });
-  });
-}
+var desktopVoice = new DesktopVoice();
 
 // src/render.ts
 var COLORS = {
@@ -25715,12 +25718,9 @@ var VoiceChannelRpcAction = class extends (_a3 = FluxerAction) {
     const { channelId: id, press = "toggle" } = ev.payload.settings;
     if (!id) return ev.action.showAlert();
     const guildId = [...client.guilds.values()].find((g) => g.channels.has(id))?.id ?? "@me";
-    const url2 = `fluxer://voice/${guildId}/${id}?action=${press}`;
-    log4.info(`press: opening ${url2}`);
-    try {
-      await openProtocolUrl(url2);
-    } catch (error62) {
-      log4.error(`press: could not open ${url2}`, error62);
+    log3.info(`press: ${press} ${guildId}/${id}`);
+    if (!client.sendLocal({ op: "voice", guildId, channelId: id, action: press })) {
+      log3.warn("press: the Fluxer desktop app is not connected");
       await ev.action.showAlert();
     }
   }
@@ -25728,10 +25728,10 @@ var VoiceChannelRpcAction = class extends (_a3 = FluxerAction) {
 _init = __decoratorStart(_a3);
 VoiceChannelRpcAction = __decorateElement(_init, 0, "VoiceChannelRpcAction", _VoiceChannelRpcAction_decorators, VoiceChannelRpcAction);
 __runInitializers(_init, 1, VoiceChannelRpcAction);
-var log4 = dist_default.logger.createScope("voicerpc");
+var log3 = dist_default.logger.createScope("voicerpc");
 
 // src/actions/voice-settings-rpc.ts
-var log5 = dist_default.logger.createScope("voice-settings-rpc");
+var log4 = dist_default.logger.createScope("voice-settings-rpc");
 var VoiceSettingRpc = class extends FluxerAction {
   constructor() {
     super();
@@ -25743,12 +25743,9 @@ var VoiceSettingRpc = class extends FluxerAction {
   }
   async onKeyDown(ev) {
     const press = ev.payload.settings.press ?? "toggle";
-    const url2 = `fluxer://voice/${this.setting}?action=${press}`;
-    log5.info(`press: opening ${url2}`);
-    try {
-      await openProtocolUrl(url2);
-    } catch (error62) {
-      log5.error(`press: could not open ${url2}`, error62);
+    log4.info(`press: ${this.setting} ${press}`);
+    if (!client.sendLocal({ op: "voice_setting", setting: this.setting, action: press })) {
+      log4.warn("press: the Fluxer desktop app is not connected");
       await ev.action.showAlert();
     }
   }
@@ -25779,6 +25776,6 @@ dist_default.actions.registerAction(new VoiceChannelRpcAction());
 dist_default.actions.registerAction(new MuteRpcAction());
 dist_default.actions.registerAction(new DeafenRpcAction());
 await dist_default.connect();
-await initClient();
+client.connectLocal("Fluxer Local (Stream Deck)");
 desktopVoice.start();
 //# sourceMappingURL=plugin.js.map

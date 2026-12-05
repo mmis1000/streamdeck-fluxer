@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import net from "node:net";
 import streamDeck from "@elgato/streamdeck";
 import WebSocket from "ws";
 
@@ -41,7 +42,22 @@ interface Discovery {
 	endpoints: { api_client: string; gateway: string; webapp?: string };
 }
 
+/** The Fluxer desktop app's own voice connection, as its local RPC pipe reports it. */
+export interface LocalVoice {
+	connected: boolean;
+	guildId: string | null;
+	channelId: string | null;
+	selfMute: boolean;
+	selfDeaf: boolean;
+}
+
+/** Named pipe served by Fluxer desktop builds with local RPC (fluxer_desktop/src/main/LocalRpcServer.ts). */
+export const LOCAL_RPC_PIPE = String.raw`\\.\pipe\fluxer-local-rpc`;
+const EOL = "\n";
+
 type Events = {
+	/** The desktop app's voice state changed, or the pipe opened or closed (null). */
+	localVoice: [state: LocalVoice | null];
 	ready: [];
 	state: [];
 	connection: [status: "connecting" | "connected" | "disconnected" | "invalid-token"];
@@ -76,9 +92,12 @@ export class FluxerClient extends EventEmitter<Events> {
 	private retry = 0;
 	private reconnectTimer: NodeJS.Timeout | null = null;
 	private stopped = true;
+	private pipe: net.Socket | null = null;
+	private pipeReady = false;
+	private pipeName = "";
 
 	get connected(): boolean {
-		return this.me !== null && this.ws?.readyState === WebSocket.OPEN;
+		return this.me !== null && (this.pipeReady || this.ws?.readyState === WebSocket.OPEN);
 	}
 
 	get totalMentions(): number {
@@ -113,6 +132,101 @@ export class FluxerClient extends EventEmitter<Events> {
 		this.mentions.clear();
 		this.emit("connection", "disconnected");
 		this.emit("state");
+	}
+
+	// ---- Local RPC pipe (Fluxer desktop) ------------------------------------------------------
+	//
+	// Instead of its own gateway session, the client can take the same dispatches from a running Fluxer desktop
+	// app over its local RPC pipe: no token or instance needed, and voice commands act on that desktop app.
+
+	/** Connects to the Fluxer desktop app's local RPC pipe, retrying while the app is not running. */
+	connectLocal(clientName: string): void {
+		this.pipeName = clientName;
+		this.stopped = false;
+		this.openPipe();
+	}
+
+	/** True when state comes from the desktop app's pipe instead of a gateway session of our own. */
+	get isLocal(): boolean {
+		return this.pipeName !== "";
+	}
+
+	/** Sends a command to the desktop app; false if the pipe is not open. */
+	sendLocal(message: Record<string, unknown>): boolean {
+		if (!this.pipeReady || !this.pipe?.writable) return false;
+		this.pipe.write(JSON.stringify(message) + EOL);
+		return true;
+	}
+
+	private openPipe(): void {
+		if (this.stopped || this.pipe) return;
+		const socket = net.connect(LOCAL_RPC_PIPE);
+		this.pipe = socket;
+		let buffer = "";
+		socket.setEncoding("utf8");
+		socket.on("connect", () => {
+			log.info("local RPC pipe open; saying hello");
+			socket.write(JSON.stringify({ op: "hello", client: this.pipeName }) + EOL);
+		});
+		socket.on("data", (chunk: string) => {
+			buffer += chunk;
+			let newline = buffer.indexOf(EOL);
+			while (newline !== -1) {
+				const line = buffer.slice(0, newline);
+				buffer = buffer.slice(newline + 1);
+				if (line.trim()) this.onPipeMessage(socket, line);
+				newline = buffer.indexOf(EOL);
+			}
+		});
+		socket.on("error", (err: NodeJS.ErrnoException) => {
+			if (err.code !== "ENOENT") log.warn(`local RPC pipe: ${err.message}`);
+		});
+		socket.on("close", () => {
+			if (this.pipe !== socket) return;
+			const wasReady = this.pipeReady;
+			this.pipe = null;
+			this.pipeReady = false;
+			if (wasReady) {
+				log.info("local RPC pipe closed");
+				this.me = null;
+				this.guilds.clear();
+				this.dms.clear();
+				this.voiceStates.clear();
+				this.problem = "offline";
+				this.emit("localVoice", null);
+				this.emit("connection", "disconnected");
+				this.emit("state");
+			}
+			if (!this.stopped) setTimeout(() => this.openPipe(), wasReady ? 1000 : 3000).unref();
+		});
+	}
+
+	private onPipeMessage(socket: net.Socket, line: string): void {
+		let m: { op?: string; t?: string; d?: any; message?: string };
+		try {
+			m = JSON.parse(line);
+		} catch {
+			return;
+		}
+		switch (m.op) {
+			case "hello":
+				this.pipeReady = true;
+				break;
+			case "denied":
+				log.warn("the Fluxer desktop app denied access; restart the plugin to ask again");
+				this.stopped = true;
+				socket.destroy();
+				break;
+			case "dispatch":
+				if (m.t) this.onDispatch(m.t, m.d);
+				break;
+			case "local_voice":
+				this.emit("localVoice", m.d as LocalVoice);
+				break;
+			case "error":
+				log.warn(`local RPC error: ${m.message}`);
+				break;
+		}
 	}
 
 	// ---- REST -------------------------------------------------------------------------------
@@ -338,7 +452,7 @@ export class FluxerClient extends EventEmitter<Events> {
 			case "READY": {
 				this.retry = 0;
 				this.problem = null;
-				this.sessionId = d.session_id;
+				this.sessionId = d.session_id ?? null;
 				this.resumeUrl = d.resume_gateway_url ?? "";
 				this.me = { id: d.user.id, username: d.user.username };
 				this.status = normaliseStatus(d.user_settings?.status) ?? "online";

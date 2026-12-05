@@ -4,7 +4,7 @@
   "Name": "Fluxer Local",
   "Version": "0.1.0.0",
   "Author": "Ferdinand99",
-  "Description": "Local add-on for Fluxer: join or leave a voice channel, mute and deafen in the Fluxer desktop app through fluxer://voice deep links, with no keyboard shortcuts. Needs a Fluxer desktop build with voice deep links. Unofficial plugin.",
+  "Description": "Local add-on for Fluxer: join or leave a voice channel, mute and deafen in the Fluxer desktop app through its local RPC pipe, with no keyboard shortcuts and no token. Needs a Fluxer desktop build with local RPC. Unofficial plugin.",
   "Category": "Fluxer Local",
   "CategoryIcon": "imgs/category-icon",
   "Icon": "imgs/plugin-icon",

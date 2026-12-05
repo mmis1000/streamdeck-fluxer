@@ -1,7 +1,6 @@
 import streamDeck, { action, type KeyAction, type KeyDownEvent } from "@elgato/streamdeck";
-import { FluxerAction } from "../app.js";
+import { client, FluxerAction } from "../app.js";
 import { desktopVoice } from "../fluxer/desktop-voice.js";
-import { openProtocolUrl } from "../fluxer/protocol.js";
 import { headphonesIcon, micIcon } from "../render.js";
 
 type Settings = {
@@ -12,9 +11,8 @@ type Settings = {
 const log = streamDeck.logger.createScope("voice-settings-rpc");
 
 /**
- * Mute / deafen in the Fluxer desktop app through `fluxer://voice/<setting>?action=...`, with no keyboard
- * shortcut, so a browser tab with the same shortcut never reacts. The key shows the desktop app's own state,
- * read from its voice-state.json; it is neutral while no such desktop build is running.
+ * Mute / deafen in the Fluxer desktop app through its local RPC pipe, with no keyboard shortcut, so a browser
+ * tab never reacts. The key shows the desktop app's own state; it is neutral while no such build is running.
  */
 abstract class VoiceSettingRpc extends FluxerAction<Settings> {
 	protected abstract setting: "mute" | "deafen";
@@ -34,12 +32,9 @@ abstract class VoiceSettingRpc extends FluxerAction<Settings> {
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
 		const press = ev.payload.settings.press ?? "toggle";
-		const url = `fluxer://voice/${this.setting}?action=${press}`;
-		log.info(`press: opening ${url}`);
-		try {
-			await openProtocolUrl(url);
-		} catch (error) {
-			log.error(`press: could not open ${url}`, error);
+		log.info(`press: ${this.setting} ${press}`);
+		if (!client.sendLocal({ op: "voice_setting", setting: this.setting, action: press })) {
+			log.warn("press: the Fluxer desktop app is not connected");
 			await ev.action.showAlert();
 		}
 	}

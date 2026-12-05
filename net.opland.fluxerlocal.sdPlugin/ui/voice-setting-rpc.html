@@ -12,7 +12,7 @@
 		<option value="off">Turn off only</option>
 	</sdpi-select></sdpi-item>
 	<sdpi-item><details><summary>How does this work?</summary>
-		<p>The key opens a <code>fluxer://voice/mute</code> or <code>fluxer://voice/deafen</code> link that the Fluxer desktop app handles, so it never presses a keyboard shortcut and a browser tab never reacts. The key shows the desktop app's own state. It needs a Fluxer desktop build with voice deep links; with no such build running, the key shows a neutral icon.</p>
+		<p>The key talks to the Fluxer desktop app over its local RPC pipe, so it never presses a keyboard shortcut, a browser tab never reacts, and the app is not brought to the front. The key shows the desktop app's own state. It needs a Fluxer desktop build with local RPC; with no such build running, the key shows a neutral icon.</p>
 	</details></sdpi-item>
 </body>
 </html>

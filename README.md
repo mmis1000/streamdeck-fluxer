@@ -33,21 +33,20 @@ self-hosted Fluxer; empty = fluxer.app). The token is stored in Stream Deck's gl
 
 ## Fluxer Local (separate plugin)
 
-`net.opland.fluxerlocal.sdPlugin` is a second, separate plugin. Its **Voice Channel (RPC)** action shows who is
-in a voice channel like **Voice Channel**, and pressing it joins or leaves the channel in the Fluxer desktop app through a
-`fluxer://voice/<guild>/<channel>?action=toggle|join|leave` deep link. It only acts on the desktop app, never on a
-browser tab. It needs a Fluxer desktop build with voice deep links.
+`net.opland.fluxerlocal.sdPlugin` is a second, separate plugin for the Fluxer desktop app. It talks to the app over
+its local RPC named pipe (`\\.\pipe\fluxer-local-rpc`), so it needs a Fluxer desktop build with local RPC, but no
+token or instance URL: the app relays the servers, channels and voice states it already receives.
 
-When the desktop app is in the key's channel, the speaker icon turns into a purple headset. The plugin reads this from
-`voice-state.json`, which such a desktop build writes to its data folder (found through the `fluxer://` registration);
-the Fluxer API can't tell a desktop connection from a browser one.
+- **Voice Channel (RPC)** shows who is in a voice channel like **Voice Channel**; pressing it joins or leaves the channel
+  in the desktop app (toggle, join only or leave only). When the desktop app is in the key's channel, the speaker icon
+  turns into a purple headset; the Fluxer API can't tell a desktop connection from a browser one, but the app can.
+- **Mute (RPC)** and **Deafen (RPC)** toggle (or only turn on / off) mute and deafen in the desktop app and show its own
+  state. No keyboard shortcut is pressed, so a browser tab never reacts.
 
-It also has **Mute (RPC)** and **Deafen (RPC)**: they open `fluxer://voice/mute` / `fluxer://voice/deafen`
-(`?action=toggle|on|off`) instead of pressing a keyboard shortcut, so a browser tab with the same shortcut never reacts.
-They show the desktop app's own mute and deafen state from the same `voice-state.json`.
+Key presses never bring the app to the front. The first time the plugin connects, Fluxer asks whether to allow it; the
+answer is kept in `local-rpc.json` in Fluxer's data folder (delete it to be asked again).
 
-It has its own UUID and install folder, so installing or updating the main Fluxer plugin never replaces it. It also has
-its own **Token** / **Instance** settings: enter them once in the key's settings.
+It has its own UUID and install folder, so installing or updating the main Fluxer plugin never replaces it.
 
 ```
 npm run build

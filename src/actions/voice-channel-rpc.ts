@@ -2,7 +2,6 @@ import streamDeck, { action, type KeyAction, type KeyDownEvent } from "@elgato/s
 import { client, FluxerAction } from "../app.js";
 import { ChannelType } from "../fluxer/client.js";
 import { desktopVoice } from "../fluxer/desktop-voice.js";
-import { openProtocolUrl } from "../fluxer/protocol.js";
 import { voiceIcon } from "../render.js";
 
 type Settings = {
@@ -12,8 +11,8 @@ type Settings = {
 };
 
 /**
- * Like Voice Channel, but pressing joins or leaves the channel in the Fluxer desktop app through a
- * `fluxer://voice/<guild>/<channel>?action=...` deep link. Needs a Fluxer desktop build with voice deep links.
+ * Like Voice Channel, but pressing joins or leaves the channel in the Fluxer desktop app through its local RPC
+ * pipe, without bringing the app to the front. Needs a Fluxer desktop build with local RPC.
  */
 @action({ UUID: "net.opland.fluxerlocal.voicerpc" })
 export class VoiceChannelRpcAction extends FluxerAction<Settings> {
@@ -21,7 +20,7 @@ export class VoiceChannelRpcAction extends FluxerAction<Settings> {
 
 	constructor() {
 		super();
-		// Redraw when the desktop app joins or leaves a channel (it shows as a frame on the key).
+		// Redraw when the desktop app joins or leaves a channel (the key then shows a headset).
 		desktopVoice.on("change", () => this.refresh());
 	}
 
@@ -36,12 +35,9 @@ export class VoiceChannelRpcAction extends FluxerAction<Settings> {
 		const { channelId: id, press = "toggle" } = ev.payload.settings;
 		if (!id) return ev.action.showAlert();
 		const guildId = [...client.guilds.values()].find((g) => g.channels.has(id))?.id ?? "@me";
-		const url = `fluxer://voice/${guildId}/${id}?action=${press}`;
-		log.info(`press: opening ${url}`);
-		try {
-			await openProtocolUrl(url);
-		} catch (error) {
-			log.error(`press: could not open ${url}`, error);
+		log.info(`press: ${press} ${guildId}/${id}`);
+		if (!client.sendLocal({ op: "voice", guildId, channelId: id, action: press })) {
+			log.warn("press: the Fluxer desktop app is not connected");
 			await ev.action.showAlert();
 		}
 	}
