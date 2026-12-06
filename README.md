@@ -2,6 +2,11 @@
 
 Stream Deck plugin for [Fluxer](https://fluxer.app). Windows, Stream Deck 7.1+.
 
+This repository is based on [Ferdinand99/streamdeck-fluxer](https://github.com/Ferdinand99/streamdeck-fluxer) and adds the
+separate **Fluxer Local** plugin (see below). Fluxer Local needs a Fluxer desktop build with local RPC, from the
+[`feat/voice-deep-link-2026.1124`](https://github.com/mmis1000/fluxer/tree/feat/voice-deep-link-2026.1124) branch of
+[mmis1000/fluxer](https://github.com/mmis1000/fluxer).
+
 ## Install (development)
 
 ```
@@ -34,7 +39,7 @@ self-hosted Fluxer; empty = fluxer.app). The token is stored in Stream Deck's gl
 ## Fluxer Local (separate plugin)
 
 `net.opland.fluxerlocal.sdPlugin` is a second, separate plugin for the Fluxer desktop app. It talks to the app over
-its local RPC named pipe (`\\.\pipe\fluxer-local-rpc`), so it needs a Fluxer desktop build with local RPC, but no
+its local RPC named pipe (`\\.\pipe\fluxer-local-rpc`), so it needs a Fluxer desktop build with local RPC ([mmis1000/fluxer](https://github.com/mmis1000/fluxer/tree/feat/voice-deep-link-2026.1124)), but no
 token or instance URL: the app relays the servers, channels and voice states it already receives.
 
 - **Voice Channel (RPC)** shows who is in a voice channel like **Voice Channel**; pressing it joins or leaves the channel
