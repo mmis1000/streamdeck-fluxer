@@ -13,9 +13,12 @@ export const COLORS = {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+function svgDoc(body: string, bg = COLORS.bg): string {
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${bg}"/>${body}</svg>`;
+}
+
 function svg(body: string, bg = COLORS.bg): string {
-	const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${bg}"/>${body}</svg>`;
-	return `data:image/svg+xml;charset=utf8,${encodeURIComponent(doc)}`;
+	return `data:image/svg+xml;charset=utf8,${encodeURIComponent(svgDoc(body, bg))}`;
 }
 
 function text(s: string, y: number, size: number, fill = COLORS.fg, weight = 600): string {
@@ -38,12 +41,21 @@ export function label(s: string, y: number, fill = COLORS.fg): string {
 const slash = (c: string) =>
 	`<line x1="36" y1="34" x2="108" y2="106" stroke="${COLORS.bg}" stroke-width="16" stroke-linecap="round"/><line x1="36" y1="34" x2="108" y2="106" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
 
+const micGlyph = (c: string) =>
+	`<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
+		<rect x="56" y="22" width="32" height="56" rx="16" fill="${c}"/>
+		<path d="M40 64a32 32 0 0 0 64 0M72 96v16M54 112h36"/></g>`;
+
+const headphonesGlyph = (c: string) =>
+	`<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
+		<path d="M32 84V70a40 40 0 0 1 80 0v14"/>
+		<rect x="26" y="78" width="20" height="36" rx="8" fill="${c}"/>
+		<rect x="98" y="78" width="20" height="36" rx="8" fill="${c}"/></g>`;
+
 export function micIcon(on: boolean, known = true): string {
 	const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
 	return svg(
-		`<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
-			<rect x="56" y="22" width="32" height="56" rx="16" fill="${c}"/>
-			<path d="M40 64a32 32 0 0 0 64 0M72 96v16M54 112h36"/></g>${on || !known ? "" : slash(COLORS.red)}
+		`${micGlyph(c)}${on || !known ? "" : slash(COLORS.red)}
 			${text(known ? (on ? "Mic on" : "Muted") : "Mute", 138, 16, c, 500)}`,
 	);
 }
@@ -51,10 +63,7 @@ export function micIcon(on: boolean, known = true): string {
 export function headphonesIcon(on: boolean, known = true): string {
 	const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
 	return svg(
-		`<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
-			<path d="M32 84V70a40 40 0 0 1 80 0v14"/>
-			<rect x="26" y="78" width="20" height="36" rx="8" fill="${c}"/>
-			<rect x="98" y="78" width="20" height="36" rx="8" fill="${c}"/></g>${on || !known ? "" : slash(COLORS.red)}
+		`${headphonesGlyph(c)}${on || !known ? "" : slash(COLORS.red)}
 			${text(known ? (on ? "Sound on" : "Deafened") : "Deafen", 138, 16, c, 500)}`,
 	);
 }
@@ -121,9 +130,11 @@ export function messageIcon(name: string, state: "idle" | "ok" | "error" = "idle
 	);
 }
 
-const speakerGlyph = (c: string) =>
-	`<g transform="translate(13 -8) scale(0.84)"><path d="M40 54h22l26-22v80L62 90H40z" fill="${c}"/>
-	<path d="M100 48a30 30 0 0 1 0 44M112 34a50 50 0 0 1 0 72" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/></g>`;
+const speakerShape = (c: string) =>
+	`<path d="M40 54h22l26-22v80L62 90H40z" fill="${c}"/>
+	<path d="M100 48a30 30 0 0 1 0 44M112 34a50 50 0 0 1 0 72" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
+
+const speakerGlyph = (c: string) => `<g transform="translate(13 -8) scale(0.84)">${speakerShape(c)}</g>`;
 
 /** The speaker is green only when you are in the channel; otherwise grey, whoever is in it. */
 export function voiceIcon(name: string, members: string[], live: boolean, joined = false): string {
@@ -147,3 +158,33 @@ export function mentionsIcon(count: number, live: boolean, problemText = "Offlin
 export const problemLabel = (p: string | null): string => (p === "invalid-token" ? "Bad token" : p === "connecting" ? "Connecting" : "Offline");
 
 export const fluxerLogo = svg(`<circle cx="72" cy="72" r="40" fill="${COLORS.brand}"/>${text("F", 88, 56, "#fff", 700)}`);
+
+/**
+ * Fixed state images for keys that use Stream Deck states instead of drawing themselves (Fluxer Local): just the
+ * glyph, centred; the title, which carries the text, is drawn over it by Stream Deck. Written to SVG files at build
+ * time; users can replace them per state in the Stream Deck app.
+ */
+/** Key title for a voice channel key using state images: member count, then who is in it (or the channel name). */
+export function voiceTitle(name: string, members: string[], live: boolean): string {
+	// About 7 characters fit across a key at Stream Deck's default title size.
+	const fit = (s: string) => (s.length > 7 ? s.slice(0, 6) + "…" : s);
+	if (!live) return `${fit(name)}\nOffline`;
+	return `${members.length || "–"}\n${fit(members.slice(0, 2).join(", ") || name)}`;
+}
+
+export function stateImages(): Record<string, string> {
+	// Each glyph's own centre (of its drawn bounds, strokes included), moved to the key's centre and scaled down.
+	const glyph = (body: string, cx: number, cy: number) =>
+		svgDoc(`<g transform="translate(72 72) scale(0.6) translate(${-cx} ${-cy})">${body}</g>`);
+	const speaker = (c: string) => glyph(speakerShape(c), 85, 72);
+	const mic = (c: string, slashed: boolean) => glyph(micGlyph(c) + (slashed ? slash(c) : ""), 72, 68);
+	const headphones = (c: string, slashed: boolean) => glyph(headphonesGlyph(c) + (slashed ? slash(c) : ""), 72, 70);
+	return {
+		"voice-off": speaker(COLORS.dim),
+		"voice-on": speaker(COLORS.green),
+		"mute-off": mic(COLORS.fg, false),
+		"mute-on": mic(COLORS.red, true),
+		"deafen-off": headphones(COLORS.fg, false),
+		"deafen-on": headphones(COLORS.red, true),
+	};
+}

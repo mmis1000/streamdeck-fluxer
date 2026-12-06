@@ -32,13 +32,17 @@
       "Controllers": [
         "Keypad"
       ],
-      "UserTitleEnabled": false,
       "States": [
         {
-          "Image": "imgs/key",
-          "ShowTitle": false
+          "Image": "imgs/states/voice-off",
+          "TitleAlignment": "bottom"
+        },
+        {
+          "Image": "imgs/states/voice-on",
+          "TitleAlignment": "bottom"
         }
-      ]
+      ],
+      "DisableAutomaticStates": true
     },
     {
       "UUID": "net.opland.fluxerlocal.mute",
@@ -49,13 +53,17 @@
       "Controllers": [
         "Keypad"
       ],
-      "UserTitleEnabled": false,
       "States": [
         {
-          "Image": "imgs/key",
-          "ShowTitle": false
+          "Image": "imgs/states/mute-off",
+          "TitleAlignment": "bottom"
+        },
+        {
+          "Image": "imgs/states/mute-on",
+          "TitleAlignment": "bottom"
         }
-      ]
+      ],
+      "DisableAutomaticStates": true
     },
     {
       "UUID": "net.opland.fluxerlocal.deafen",
@@ -66,13 +74,17 @@
       "Controllers": [
         "Keypad"
       ],
-      "UserTitleEnabled": false,
       "States": [
         {
-          "Image": "imgs/key",
-          "ShowTitle": false
+          "Image": "imgs/states/deafen-off",
+          "TitleAlignment": "bottom"
+        },
+        {
+          "Image": "imgs/states/deafen-on",
+          "TitleAlignment": "bottom"
         }
-      ]
+      ],
+      "DisableAutomaticStates": true
     }
   ]
 }

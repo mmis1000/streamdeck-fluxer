@@ -1,7 +1,6 @@
 import streamDeck, { action, type KeyAction, type KeyDownEvent } from "@elgato/streamdeck";
 import { client, FluxerAction } from "../app.js";
 import { desktopVoice } from "../fluxer/desktop-voice.js";
-import { headphonesIcon, micIcon } from "../render.js";
 
 type Settings = {
 	/** toggle, on (mute / deafen) or off (unmute / undeafen). Default: toggle. */
@@ -16,7 +15,6 @@ const log = streamDeck.logger.createScope("voice-settings-rpc");
  */
 abstract class VoiceSettingRpc extends FluxerAction<Settings> {
 	protected abstract setting: "mute" | "deafen";
-	protected abstract icon(on: boolean, known: boolean): string;
 	protected abstract active(): boolean;
 
 	constructor() {
@@ -25,9 +23,11 @@ abstract class VoiceSettingRpc extends FluxerAction<Settings> {
 	}
 
 	protected override async draw(a: KeyAction<Settings>): Promise<void> {
+		// State 1 = muted / deafened. Without the desktop app the key stays in state 0 and its title says so;
+		// otherwise the title is left to the user (undefined restores their own).
 		const known = desktopVoice.state.running;
-		// `on` = audio flowing, as in the shortcut-based keys.
-		await a.setImage(this.icon(known ? !this.active() : true, known));
+		await a.setState(known && this.active() ? 1 : 0);
+		await a.setTitle(known ? undefined : "Offline");
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
@@ -43,13 +43,11 @@ abstract class VoiceSettingRpc extends FluxerAction<Settings> {
 @action({ UUID: "net.opland.fluxerlocal.mute" })
 export class MuteRpcAction extends VoiceSettingRpc {
 	protected setting = "mute" as const;
-	protected icon = micIcon;
 	protected active = () => desktopVoice.state.selfMute;
 }
 
 @action({ UUID: "net.opland.fluxerlocal.deafen" })
 export class DeafenRpcAction extends VoiceSettingRpc {
 	protected setting = "deafen" as const;
-	protected icon = headphonesIcon;
 	protected active = () => desktopVoice.state.selfDeaf;
 }

@@ -43,6 +43,10 @@ token or instance URL: the app relays the servers, channels and voice states it 
 - **Mute (RPC)** and **Deafen (RPC)** toggle (or only turn on / off) mute and deafen in the desktop app and show its own
   state. No keyboard shortcut is pressed, so a browser tab never reacts.
 
+The keys use two Stream Deck states (off / on) with fixed images, and put their text in the key title, so you can
+replace either state's image and change the title font in the Stream Deck app. Voice Channel (RPC) shows the member
+count and names in its title; Mute and Deafen leave the title to you, except "Offline" while Fluxer isn't running.
+
 Key presses never bring the app to the front. The first time the plugin connects, Fluxer asks whether to allow it; the
 answer is kept in `local-rpc.json` in Fluxer's data folder (delete it to be asked again).
 

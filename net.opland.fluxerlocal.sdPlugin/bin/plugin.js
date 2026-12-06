@@ -25654,44 +25654,23 @@ var COLORS = {
   offline: "#747f8d"
 };
 var esc2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function svgDoc(body, bg = COLORS.bg) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${bg}"/>${body}</svg>`;
+}
 function svg(body, bg = COLORS.bg) {
-  const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${bg}"/>${body}</svg>`;
-  return `data:image/svg+xml;charset=utf8,${encodeURIComponent(doc)}`;
+  return `data:image/svg+xml;charset=utf8,${encodeURIComponent(svgDoc(body, bg))}`;
 }
 function text(s, y, size, fill = COLORS.fg, weight = 600) {
   return `<text x="72" y="${y}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc2(s)}</text>`;
 }
-var slash = (c) => `<line x1="36" y1="34" x2="108" y2="106" stroke="${COLORS.bg}" stroke-width="16" stroke-linecap="round"/><line x1="36" y1="34" x2="108" y2="106" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
-function micIcon(on, known = true) {
-  const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
-  return svg(
-    `<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
-			<rect x="56" y="22" width="32" height="56" rx="16" fill="${c}"/>
-			<path d="M40 64a32 32 0 0 0 64 0M72 96v16M54 112h36"/></g>${on || !known ? "" : slash(COLORS.red)}
-			${text(known ? on ? "Mic on" : "Muted" : "Mute", 138, 16, c, 500)}`
-  );
-}
-function headphonesIcon(on, known = true) {
-  const c = !known ? COLORS.dim : on ? COLORS.fg : COLORS.red;
-  return svg(
-    `<g fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round">
-			<path d="M32 84V70a40 40 0 0 1 80 0v14"/>
-			<rect x="26" y="78" width="20" height="36" rx="8" fill="${c}"/>
-			<rect x="98" y="78" width="20" height="36" rx="8" fill="${c}"/></g>${on || !known ? "" : slash(COLORS.red)}
-			${text(known ? on ? "Sound on" : "Deafened" : "Deafen", 138, 16, c, 500)}`
-  );
-}
-var speakerGlyph = (c) => `<g transform="translate(13 -8) scale(0.84)"><path d="M40 54h22l26-22v80L62 90H40z" fill="${c}"/>
-	<path d="M100 48a30 30 0 0 1 0 44M112 34a50 50 0 0 1 0 72" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/></g>`;
-function voiceIcon(name, members2, live, joined = false) {
-  const shown = members2.slice(0, 2).join(", ");
-  return svg(
-    `${speakerGlyph(joined ? COLORS.green : live ? COLORS.dim : COLORS.offline)}
-		${text(members2.length ? String(members2.length) : "\u2013", 114, 28, COLORS.fg, 700)}
-		${text(shown.length > 16 ? shown.slice(0, 15) + "\u2026" : shown || name.slice(0, 16), 136, 14, COLORS.dim, 500)}`
-  );
-}
 var fluxerLogo = svg(`<circle cx="72" cy="72" r="40" fill="${COLORS.brand}"/>${text("F", 88, 56, "#fff", 700)}`);
+function voiceTitle(name, members2, live) {
+  const fit = (s) => s.length > 7 ? s.slice(0, 6) + "\u2026" : s;
+  if (!live) return `${fit(name)}
+Offline`;
+  return `${members2.length || "\u2013"}
+${fit(members2.slice(0, 2).join(", ") || name)}`;
+}
 
 // src/actions/voice-channel-rpc.ts
 var _VoiceChannelRpcAction_decorators, _init, _a3;
@@ -25705,8 +25684,8 @@ var VoiceChannelRpcAction = class extends (_a3 = FluxerAction) {
   async draw(a, s) {
     const id = s.channelId;
     const name = id && client.channelName(id)?.split("\u203A").pop()?.trim() || "Voice";
-    const joinedHere = !!id && desktopVoice.isIn(id);
-    await a.setImage(voiceIcon(name, id ? client.membersInChannel(id) : [], client.connected, joinedHere));
+    await a.setState(id && desktopVoice.isIn(id) ? 1 : 0);
+    await a.setTitle(voiceTitle(name, id ? client.membersInChannel(id) : [], client.connected));
   }
   async onKeyDown(ev) {
     const { channelId: id, press = "toggle" } = ev.payload.settings;
@@ -25733,7 +25712,8 @@ var VoiceSettingRpc = class extends FluxerAction {
   }
   async draw(a) {
     const known = desktopVoice.state.running;
-    await a.setImage(this.icon(known ? !this.active() : true, known));
+    await a.setState(known && this.active() ? 1 : 0);
+    await a.setTitle(known ? void 0 : "Offline");
   }
   async onKeyDown(ev) {
     const press = ev.payload.settings.press ?? "toggle";
@@ -25748,7 +25728,6 @@ var _MuteRpcAction_decorators, _init2, _a4;
 _MuteRpcAction_decorators = [action({ UUID: "net.opland.fluxerlocal.mute" })];
 var MuteRpcAction = class extends (_a4 = VoiceSettingRpc) {
   setting = "mute";
-  icon = micIcon;
   active = () => desktopVoice.state.selfMute;
 };
 _init2 = __decoratorStart(_a4);
@@ -25758,7 +25737,6 @@ var _DeafenRpcAction_decorators, _init3, _a5;
 _DeafenRpcAction_decorators = [action({ UUID: "net.opland.fluxerlocal.deafen" })];
 var DeafenRpcAction = class extends (_a5 = VoiceSettingRpc) {
   setting = "deafen";
-  icon = headphonesIcon;
   active = () => desktopVoice.state.selfDeaf;
 };
 _init3 = __decoratorStart(_a5);

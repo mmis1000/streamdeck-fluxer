@@ -2,7 +2,7 @@ import streamDeck, { action, type KeyAction, type KeyDownEvent } from "@elgato/s
 import { client, FluxerAction } from "../app.js";
 import { ChannelType } from "../fluxer/client.js";
 import { desktopVoice } from "../fluxer/desktop-voice.js";
-import { voiceIcon } from "../render.js";
+import { voiceTitle } from "../render.js";
 
 type Settings = {
 	channelId?: string;
@@ -20,15 +20,17 @@ export class VoiceChannelRpcAction extends FluxerAction<Settings> {
 
 	constructor() {
 		super();
-		// Redraw when the desktop app joins or leaves a channel (its speaker turns green).
+		// Redraw when the desktop app joins or leaves a channel (state 1, green speaker).
 		desktopVoice.on("change", () => this.refresh());
 	}
 
 	protected override async draw(a: KeyAction<Settings>, s: Settings): Promise<void> {
 		const id = s.channelId;
 		const name = (id && client.channelName(id)?.split("›").pop()?.trim()) || "Voice";
-		const joinedHere = !!id && desktopVoice.isIn(id);
-		await a.setImage(voiceIcon(name, id ? client.membersInChannel(id) : [], client.connected, joinedHere));
+		// State 1 (green) when the desktop app is in this channel. The text goes in the title, so the user's title
+		// font settings apply and the state images stay replaceable in the Stream Deck app.
+		await a.setState(id && desktopVoice.isIn(id) ? 1 : 0);
+		await a.setTitle(voiceTitle(name, id ? client.membersInChannel(id) : [], client.connected));
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
