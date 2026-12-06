@@ -2,10 +2,12 @@
 
 Stream Deck plugin for [Fluxer](https://fluxer.app). Windows, Stream Deck 7.1+.
 
-This repository is based on [Ferdinand99/streamdeck-fluxer](https://github.com/Ferdinand99/streamdeck-fluxer) and adds the
-separate **Fluxer Local** plugin (see below). Fluxer Local needs a Fluxer desktop build with local RPC, from the
+This repository adds the separate **Fluxer Local** plugin, whose keys control the Fluxer desktop app directly. The
+same code is on the [`feat/voice-deep-link`](https://github.com/mmis1000/streamdeck-fluxer/tree/feat/voice-deep-link)
+branch of [mmis1000/streamdeck-fluxer](https://github.com/mmis1000/streamdeck-fluxer). Fluxer Local only works with a
+Fluxer desktop app built from the
 [`feat/voice-deep-link-2026.1124`](https://github.com/mmis1000/fluxer/tree/feat/voice-deep-link-2026.1124) branch of
-[mmis1000/fluxer](https://github.com/mmis1000/fluxer).
+[mmis1000/fluxer](https://github.com/mmis1000/fluxer): see [Setting up Fluxer Local](#setting-up-fluxer-local).
 
 ## Install (development)
 
@@ -39,7 +41,7 @@ self-hosted Fluxer; empty = fluxer.app). The token is stored in Stream Deck's gl
 ## Fluxer Local (separate plugin)
 
 `net.opland.fluxerlocal.sdPlugin` is a second, separate plugin for the Fluxer desktop app. It talks to the app over
-its local RPC named pipe (`\\.\pipe\fluxer-local-rpc`), so it needs a Fluxer desktop build with local RPC ([mmis1000/fluxer](https://github.com/mmis1000/fluxer/tree/feat/voice-deep-link-2026.1124)), but no
+its local RPC named pipe (`\\.\pipe\fluxer-local-rpc`), so it needs a Fluxer desktop build with local RPC, but no
 token or instance URL: the app relays the servers, channels and voice states it already receives.
 
 - **Voice Channel (RPC)** shows who is in a voice channel like **Voice Channel**; pressing it joins or leaves the channel
@@ -57,10 +59,24 @@ answer is kept in `local-rpc.json` in Fluxer's data folder (delete it to be aske
 
 It has its own UUID and install folder, so installing or updating the main Fluxer plugin never replaces it.
 
-```
-npm run build
-npm run link:local     # or: npm run pack:local
-```
+### Setting up Fluxer Local
+
+1. **Fluxer desktop with local RPC.** The official Fluxer app has no local RPC. Build the desktop app from the
+   [`feat/voice-deep-link-2026.1124`](https://github.com/mmis1000/fluxer/tree/feat/voice-deep-link-2026.1124) branch of
+   [mmis1000/fluxer](https://github.com/mmis1000/fluxer) (see `fluxer_desktop/PACKAGING.md` there), then run it and log
+   in. Only one Fluxer desktop app can serve the pipe, so close any other Fluxer desktop install.
+2. **The plugin.** In this repository:
+
+   ```
+   npm install
+   npm run build
+   npm run link:local     # or: npm run pack:local, then open the .streamDeckPlugin file
+   ```
+
+3. **Allow it.** When the plugin first connects, Fluxer asks whether to allow "Fluxer Local (Stream Deck)": choose
+   **Allow**.
+4. **Add keys** from the **Fluxer Local** category. If a key shows no title, turn on **Show Title** in the key's title
+   options (the **T** menu next to the title field).
 
 ## Limits
 
